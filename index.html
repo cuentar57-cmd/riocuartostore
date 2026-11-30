@@ -2779,7 +2779,7 @@ nav .nav-right .nav-category-used{animation-delay:1.4s}
 nav .nav-right .nav-category:hover,nav .nav-right .nav-category:focus-visible{border-color:#078bd2!important;box-shadow:0 0 0 3px #20b8f333,0 0 14px #20b8f366!important}
 @keyframes rc-nav-glow{0%,100%{box-shadow:0 0 0 0 #26b8ef00,0 0 5px #26b8ef22}50%{box-shadow:0 0 0 3px #26b8ef30,0 0 13px #26b8ef66}}
 @media(prefers-reduced-motion:reduce){nav .nav-right .nav-category{animation:none!important;box-shadow:0 0 5px #26b8ef44}}
-</style><style>.rc-wa-icon{width:16px!important;height:16px!important;fill:currentColor!important;stroke:none!important;display:inline-block!important;flex:0 0 16px!important}.reference-button-secondary .rc-wa-icon{color:#128c49!important}</style></head>
+</style><style>.rc-wa-icon{width:16px!important;height:16px!important;fill:currentColor!important;stroke:none!important;display:inline-block!important;flex:0 0 16px!important}.reference-button-secondary .rc-wa-icon{color:#128c49!important}</style><style>.rc-dollar-status{display:inline-block;margin-top:9px;padding:6px 12px;border:1px solid #9edaf1;border-radius:999px;color:#0875a6;background:#eaf8ff;font-size:.82rem;font-weight:800;line-height:1.4}</style></head>
 <body class="loading">
 
 <div id="loaderScreen" role="status" aria-live="polite">
@@ -2844,7 +2844,7 @@ nav .nav-right .nav-category:hover,nav .nav-right .nav-category:focus-visible{bo
         <a class="rc-cta" href="https://wa.me/5493584015415?text=Hola%2C%20quiero%20consultar%20por%20las%20cuotas%20sin%20inter%C3%A9s" target="_blank" rel="noopener">Consultar por WhatsApp ›</a>
       </div>
     </section>
-    <p class="hero-under hero-entry" style="--entry-delay:500ms">Consultá disponibilidad, medios de pago y opciones de financiación.</p>
+    <p class="hero-under hero-entry" style="--entry-delay:500ms">Consultá disponibilidad, medios de pago y opciones de financiación.<br><span id="rcDollarStatus" class="rc-dollar-status" role="status">Dólar aplicado: consultando…</span></p>
     <div class="hero-actions hero-entry" style="--entry-delay:590ms">
       <a href="#seminuevos" class="reference-button" onclick="showPage('storePage')">Ver equipos <span>›</span></a>
       <a href="https://wa.me/5493584015415" target="_blank" rel="noopener" class="reference-button reference-button-secondary">Consultar <svg class="rc-wa-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.447-.52.149-.174.198-.298.297-.497.1-.198.05-.372-.025-.521-.074-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.372-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.095 3.2 5.076 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347M12.05 21.785h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.253c.002-5.45 4.437-9.884 9.888-9.884a9.82 9.82 0 0 1 6.988 2.9 9.82 9.82 0 0 1 2.893 6.99c-.002 5.45-4.437 9.884-9.885 9.884M20.46 3.49A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.88 11.88 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.82 11.82 0 0 0-3.48-8.411Z"/></svg></a>
@@ -3134,6 +3134,8 @@ function toggleTheme(){const h=document.documentElement,b=document.getElementByI
 // ── STATE ──
 let cart=JSON.parse(localStorage.getItem('cart_rc')||'[]');
 let dolarBlue=0;
+let activeDetailId=null;
+let dolarRequestRunning=false;
 try{const saved=JSON.parse(localStorage.getItem('rc_blue_venta')||'null');if(Number(saved?.venta)>0)dolarBlue=Number(saved.venta)+15;}catch(e){}
 function catalogPrice(p){const usd=Number(p?.usd)||0;return usd>0&&dolarBlue>0?Math.round(usd*dolarBlue):Number(p?.price)||0;}
 let hiddenIds=new Set();
@@ -3648,10 +3650,46 @@ function renderCustomCards(){
   sortCatalogGrid('usedGrid',document.getElementById('usedSort')?.value||'recommended');
 }
 // ── DÓLAR ──
-async function fetchDolar(){
-  try{const r=await fetch('https://dolarapi.com/v1/dolares/blue',{cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);const d=await r.json();const venta=Number(d.venta);if(!Number.isFinite(venta)||venta<=0)throw new Error('Cotización inválida');const next=venta+15;const changed=next!==dolarBlue;dolarBlue=next;try{localStorage.setItem('rc_blue_venta',JSON.stringify({venta,updatedAt:d.fechaActualizacion}));}catch(e){}if(changed&&Object.keys(customProducts).length)renderCustomCards();}catch(e){console.warn('No se pudo actualizar el dólar blue; se conserva la última cotización válida.',e);}
+function showDollarStatus(stale=false){
+  const el=document.getElementById('rcDollarStatus');
+  if(el)el.textContent=dolarBlue>0?'Dólar aplicado: '+money(dolarBlue)+(stale?' · última cotización disponible':' · blue venta + $15'):'Dólar aplicado: no disponible';
 }
-setInterval(fetchDolar,300000);
+async function fetchDolar(){
+  if(dolarRequestRunning)return;
+  dolarRequestRunning=true;
+  try{
+    let venta=0;
+    for(const url of ['https://dolarapi.com/v1/dolares/blue','https://api.bluelytics.com.ar/v2/latest']){
+      try{
+        const response=await fetch(url+'?_='+Date.now(),{cache:'no-store',signal:AbortSignal.timeout(8000)});
+        if(!response.ok)continue;
+        const d=await response.json();
+        venta=Number(d.venta??d.blue?.value_sell);
+        if(Number.isFinite(venta)&&venta>0)break;
+      }catch(e){}
+      venta=0;
+    }
+    if(!Number.isFinite(venta)||venta<=0)throw Error('Cotización no disponible');
+    dolarBlue=venta+15;
+    try{localStorage.setItem('rc_blue_venta',JSON.stringify({venta,updatedAt:new Date().toISOString()}));}catch(e){}
+    showDollarStatus();
+    document.querySelectorAll('.prod-card[data-group-id]').forEach(card=>{
+      const group=getCatalogGroupForCard(card);
+      const variant=group?.variants.find(v=>v.id===card._selectedVariantId);
+      if(!variant)return;
+      const ars=catalogPrice(variant),usd=Number(variant.usd)||0;
+      const price=card.querySelector('.prod-price'),usdNode=card.querySelector('.prod-usd');
+      if(price)price.textContent=ars>0?money(ars):usd>0?'USD '+usd.toLocaleString('es-AR'):'Consultar';
+      if(usdNode)usdNode.textContent=ars>0&&usd>0?'USD '+usd.toLocaleString('es-AR'):'';
+      card.dataset.price=String(getCatalogVariantPrice(variant));
+    });
+    if(activeDetailId&&document.getElementById('detailPage')?.classList.contains('active'))window.openDetail(activeDetailId);
+  }catch(e){showDollarStatus(true);console.warn('No se pudo actualizar el dólar blue',e);}
+  finally{dolarRequestRunning=false;}
+}
+setInterval(fetchDolar,60000);
+window.addEventListener('focus',fetchDolar);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)fetchDolar();});
 
 // ── HELPERS ──
 function money(n){return n.toLocaleString('es-AR',{style:'currency',currency:'ARS',maximumFractionDigits:0})}
@@ -3841,6 +3879,7 @@ function renderDetailOptions(p){
 function openDetail(id){
   const p=products[id];
   if(!p)return;
+  activeDetailId=id;
   const meta=getDetailMeta(p);
   const image=document.getElementById('detailImage');
   image.style.display=p.image?'block':'none';
@@ -4352,6 +4391,7 @@ if(document.readyState==='loading'){
 }else{
   window.setTimeout(startInitialEntrance,550);
 }
+showDollarStatus(true);
 loadCatalogFromSupabase();
 fetchDolar();
 </script>
