@@ -3652,7 +3652,7 @@ function renderCustomCards(){
 // ── DÓLAR ──
 function showDollarStatus(stale=false){
   const el=document.getElementById('rcDollarStatus');
-  if(el)el.textContent=dolarBlue>0?'Dólar blue: '+money(dolarBlue-15)+(stale?' · última cotización disponible':''):'Dólar blue: no disponible';
+  if(el)el.textContent=dolarBlue>0?'Dólar blue: '+money(dolarBlue)+(stale?' · última cotización disponible':''):'Dólar blue: no disponible';
 }
 async function fetchDolar(){
   if(dolarRequestRunning)return;
