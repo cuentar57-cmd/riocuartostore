@@ -3137,7 +3137,7 @@ let dolarBlue=0;
 let activeDetailId=null;
 let dolarRequestRunning=false;
 try{const saved=JSON.parse(localStorage.getItem('rc_blue_venta')||'null');if(Number(saved?.venta)>0)dolarBlue=Number(saved.venta)+15;}catch(e){}
-function catalogPrice(p){const usd=Number(p?.usd)||0;return usd>0&&dolarBlue>0?Math.round(usd*dolarBlue):Number(p?.price)||0;}
+function catalogPrice(p){const usd=Number(p?.usd)||0;if(usd>0)return dolarBlue>0?Math.round(usd*dolarBlue):0;return Number(p?.price)||0;}
 let hiddenIds=new Set();
 let customProducts={};
 let customProductGroups={};
@@ -3661,7 +3661,7 @@ async function fetchDolar(){
     let venta=0;
     for(const url of ['https://dolarapi.com/v1/dolares/blue','https://api.bluelytics.com.ar/v2/latest']){
       try{
-        const response=await fetch(url+'?_='+Date.now(),{cache:'no-store',signal:AbortSignal.timeout(8000)});
+        const response=await fetch(url+'?_='+Date.now(),{cache:'no-store',signal:typeof AbortSignal.timeout==='function'?AbortSignal.timeout(8000):undefined});
         if(!response.ok)continue;
         const d=await response.json();
         venta=Number(d.venta??d.blue?.value_sell);
@@ -4392,8 +4392,7 @@ if(document.readyState==='loading'){
   window.setTimeout(startInitialEntrance,550);
 }
 showDollarStatus(true);
-loadCatalogFromSupabase();
-fetchDolar();
+Promise.allSettled([fetchDolar(),loadCatalogFromSupabase()]);
 </script>
 <script src="payment-sheet.js?v=20261127-2"></script>
 <script>
