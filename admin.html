@@ -500,8 +500,9 @@ body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(-
           </select>
         </div>
         <div class="form-group">
-          <label class="form-label">Precio USD</label>
-          <input type="number" class="form-input" id="f-usd" placeholder="840" min="0">
+          <label class="form-label" id="promoPriceLabel">Precio USD</label>
+          <input type="number" class="form-input" id="f-usd" placeholder="840" min="0" step="0.01">
+<label style="display:flex;gap:8px;align-items:center;margin-top:12px"><input type="checkbox" id="f-promo" onchange="syncPromoFields()"> Activar promo</label><div id="promoPreviousWrap" hidden style="margin-top:8px"><label class="form-label" for="f-promo-previous">Precio anterior USD</label><input type="number" class="form-input" id="f-promo-previous" min="0" step="0.01" placeholder="510"></div>
         </div>
       </div>
       <div class="form-row">
@@ -1022,6 +1023,11 @@ let benCount = 0;
 let specCount = 0;
 
 
+function syncPromoFields(){
+ const enabled=document.getElementById('f-promo').checked;
+ document.getElementById('promoPreviousWrap').hidden=!enabled;
+ document.getElementById('promoPriceLabel').textContent=enabled?'Precio actual USD':'Precio USD';
+}
 function openModal(id){
   editingId=id||null;
   document.getElementById('modalTitle').textContent=id?'Editar producto':'Nuevo producto';
@@ -1037,7 +1043,11 @@ function openModal(id){
     document.getElementById('f-image').value=p.image||'';
     document.getElementById('f-active').checked=!!p.is_active;
     document.getElementById('f-desc').value=p.description||'';
-    if(p.specs)Object.entries(p.specs).forEach(([k,v])=>addSpec(String(k),String(v)));
+    const previous=Number(p.specs?.__promo_previous_usd)||0;
+    document.getElementById('f-promo').checked=previous>Number(p.usd);
+    document.getElementById('f-promo-previous').value=previous||'';
+    syncPromoFields();
+    if(p.specs)Object.entries(p.specs).filter(([k])=>k!=='__promo_previous_usd').forEach(([k,v])=>addSpec(String(k),String(v)));
     if(p.benefits)p.benefits.forEach(b=>addBen(String(b)));
   }else{
     ['Almacenamiento','Batería','Color'].forEach(k=>addSpec(k,''));
@@ -1058,6 +1068,9 @@ function closeModal(){
 
 
 function clearForm(){
+  document.getElementById('f-promo').checked=false;
+  document.getElementById('f-promo-previous').value='';
+  syncPromoFields();
   ['f-usd','f-name','f-storage','f-desc','f-image','f-color'].forEach(id=>{
     const el=document.getElementById(id);if(el)el.value='';
   });
@@ -1132,6 +1145,8 @@ async function saveProduct(){
     const v=row.querySelector('.spec-val').value.trim();
     if(k&&v)specs[k]=v;
   });
+  delete specs.__promo_previous_usd;
+  if(document.getElementById('f-promo').checked){const previous=Number(document.getElementById('f-promo-previous').value);if(!Number.isFinite(previous)||previous<=usd){toast('warning','⚠️','El precio anterior debe ser mayor al actual');return;}specs.__promo_previous_usd=String(previous);}
   const benefits=[...document.querySelectorAll('#bensContainer .list-input')].map(el=>el.value.trim()).filter(Boolean);
   const storage=(specs['Almacenamiento']||storageText.split('·')[0]||'').trim();
   const color=(document.getElementById('f-color').value.trim()||specs['Color']||storageText.split('·')[1]||'').trim();
