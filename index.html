@@ -3142,7 +3142,7 @@ let cart=JSON.parse(localStorage.getItem('cart_rc')||'[]');
 let dolarBlue=0;
 let activeDetailId=null;
 let dolarRequestRunning=false;
-try{const saved=JSON.parse(localStorage.getItem('rc_blue_venta')||'null');if(Number(saved?.venta)>0)dolarBlue=Number(saved.venta)+15;}catch(e){}
+try{const saved=Number(localStorage.getItem('rc_manual_dollar'));if(saved>0)dolarBlue=saved;}catch(e){}
 function catalogPrice(p){const usd=Number(p?.usd)||0;if(usd>0)return dolarBlue>0?Math.round(usd*dolarBlue):0;return Number(p?.price)||0;}
 let hiddenIds=new Set();
 let customProducts={};
@@ -3677,20 +3677,12 @@ async function fetchDolar(){
   if(dolarRequestRunning)return;
   dolarRequestRunning=true;
   try{
-    let venta=0;
-    for(const url of ['https://dolarapi.com/v1/dolares/blue','https://api.bluelytics.com.ar/v2/latest']){
-      try{
-        const response=await fetch(url+'?_='+Date.now(),{cache:'no-store',signal:typeof AbortSignal.timeout==='function'?AbortSignal.timeout(8000):undefined});
-        if(!response.ok)continue;
-        const d=await response.json();
-        venta=Number(d.venta??d.blue?.value_sell);
-        if(Number.isFinite(venta)&&venta>0)break;
-      }catch(e){}
-      venta=0;
-    }
-    if(!Number.isFinite(venta)||venta<=0)throw Error('Cotización no disponible');
-    dolarBlue=venta+15;
-    try{localStorage.setItem('rc_blue_venta',JSON.stringify({venta,updatedAt:new Date().toISOString()}));}catch(e){}
+    const response=await fetch(SUPABASE_URL+'/rest/v1/catalog_settings?id=eq.1&select=dollar_rate',{headers:{apikey:SUPABASE_PUBLISHABLE_KEY},cache:'no-store'});
+    if(!response.ok)throw Error('No se pudo cargar el dólar');
+    const rows=await response.json();const rate=Number(rows[0]?.dollar_rate);
+    if(!Number.isFinite(rate)||rate<=0)throw Error('Cotización inválida');
+    dolarBlue=rate;
+    try{localStorage.setItem('rc_manual_dollar',String(rate));}catch(e){}
     showDollarStatus();
     document.querySelectorAll('.prod-card[data-group-id]').forEach(card=>{
       const group=getCatalogGroupForCard(card);
