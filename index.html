@@ -2779,7 +2779,13 @@ nav .nav-right .nav-category-used{animation-delay:1.4s}
 nav .nav-right .nav-category:hover,nav .nav-right .nav-category:focus-visible{border-color:#078bd2!important;box-shadow:0 0 0 3px #20b8f333,0 0 14px #20b8f366!important}
 @keyframes rc-nav-glow{0%,100%{box-shadow:0 0 0 0 #26b8ef00,0 0 5px #26b8ef22}50%{box-shadow:0 0 0 3px #26b8ef30,0 0 13px #26b8ef66}}
 @media(prefers-reduced-motion:reduce){nav .nav-right .nav-category{animation:none!important;box-shadow:0 0 5px #26b8ef44}}
-</style><style>.rc-wa-icon{width:16px!important;height:16px!important;fill:currentColor!important;stroke:none!important;display:inline-block!important;flex:0 0 16px!important}.reference-button-secondary .rc-wa-icon{color:#128c49!important}</style><style>.rc-dollar-status{display:inline-block;margin-top:9px;padding:6px 12px;border:1px solid #9edaf1;border-radius:999px;color:#0875a6;background:#eaf8ff;font-size:.82rem;font-weight:800;line-height:1.4}</style></head>
+</style><style>.rc-wa-icon{width:16px!important;height:16px!important;fill:currentColor!important;stroke:none!important;display:inline-block!important;flex:0 0 16px!important}.reference-button-secondary .rc-wa-icon{color:#128c49!important}</style><style>.rc-dollar-status{display:inline-block;margin-top:9px;padding:6px 12px;border:1px solid #9edaf1;border-radius:999px;color:#0875a6;background:#eaf8ff;font-size:.82rem;font-weight:800;line-height:1.4}</style><style>
+.rc-promo{display:flex!important;flex-wrap:wrap;align-items:center;gap:5px!important;font-size:12px!important;line-height:1.4;color:#64748b}
+.rc-promo-badge{display:inline-block;background:linear-gradient(110deg,#078bd2,#32c5ed,#078bd2);background-size:200% 100%;color:white;border-radius:7px;padding:3px 7px;font-weight:900;animation:rcPromoShine 3s linear infinite}
+.rc-promo-saving{color:#16834c;background:#e6f7ed;border-radius:7px;padding:2px 5px;font-weight:800}
+@keyframes rcPromoShine{to{background-position:200% 0}}
+@media(prefers-reduced-motion:reduce){.rc-promo-badge{animation:none}}
+</style></head>
 <body class="loading">
 
 <div id="loaderScreen" role="status" aria-live="polite">
@@ -3356,6 +3362,18 @@ function renderCatalogVariantControls(card,group,selected){
   }
 }
 
+function renderPromo(target,product,anchor){
+  if(!target||!anchor)return;
+  let el=target.querySelector('.rc-promo');
+  const old=Number(product?.specs?.__promo_previous_usd),now=Number(product?.usd);
+  if(!(now>0&&old>now)){el?.remove();return;}
+  if(!el){el=document.createElement('div');el.className='rc-promo';anchor.before(el);}
+  el.replaceChildren();
+  const badge=document.createElement('span');badge.className='rc-promo-badge';badge.textContent='⚡ PROMO';
+  const previous=document.createElement('s');previous.textContent='USD '+old.toLocaleString('es-AR');
+  const saving=document.createElement('span');saving.className='rc-promo-saving';saving.textContent='Ahorrás USD '+(old-now).toLocaleString('es-AR');
+  el.append(badge,previous,saving);
+}
 function selectCatalogVariant(card,group,variant,showSelected=false){
   if(!card||!group||!variant)return;
   const meta=getDetailMeta(variant);
@@ -3467,6 +3485,7 @@ function selectCatalogVariant(card,group,variant,showSelected=false){
   const price=card.querySelector('.prod-price');
   const usdNode=card.querySelector('.prod-usd');
   const priceNote=card.querySelector('.prod-price-note');
+  renderPromo(card,variant,price);
   if(price)price.textContent=pricePesos>0?money(pricePesos):(usd>0?'USD '+usd.toLocaleString('es-AR'):'Consultar');
   if(usdNode)usdNode.textContent=pricePesos>0&&usd>0?'USD '+usd.toLocaleString('es-AR'):(pricePesos<=0?'Pesos a consultar':'');
   if(priceNote){
@@ -3894,6 +3913,7 @@ function openDetail(id){
   document.getElementById('detailName').textContent=p.name||'iPhone';
   document.getElementById('detailStorage').textContent=[meta.capacity,meta.color,(!isSealed&&meta.battery?'Batería '+meta.battery:'')].filter(Boolean).join(' · ')||p.storage||'';
   const pricePesos=getDetailPrice(p);
+  renderPromo(document.getElementById('detailPage'),p,document.getElementById('detailPrice'));
   document.getElementById('detailPriceLabel').textContent='PRECIO PUBLICADO';
   document.getElementById('detailPrice').textContent=pricePesos>0?money(pricePesos):'Consultar';
   document.getElementById('detailUsd').textContent=Number(p.usd)>0?'USD '+Number(p.usd).toLocaleString('es-AR'):'';
@@ -3910,7 +3930,7 @@ function openDetail(id){
   const excluded=/^(stock|almacenamiento|capacidad|color)$/i;
   const entries=Object.entries(specs).filter(([key,value])=>{
     if(value===undefined||value===null||String(value).trim()==='')return false;
-    if(excluded.test(key))return false;
+    if(key==='__promo_previous_usd'||excluded.test(key))return false;
     if(/^bater[ií]a$/i.test(key)&&!isSealed)return false;
     return true;
   });
