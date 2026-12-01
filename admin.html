@@ -417,7 +417,7 @@ body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(-
     </aside>
 
     <!-- MAIN -->
-    <main class="main" id="mainContent">
+    <main class="main" id="mainContent"><section style="padding:18px;border:1px solid #38bdf8;border-radius:16px;margin-bottom:20px"><h2>Modificar dólar</h2><p>Valor en pesos por USD, aplicado a toda la tienda.</p><input class="form-input" type="number" min="1" step="0.01" id="manualDollar" style="max-width:220px"><button type="button" onclick="saveManualDollar()" style="padding:12px;border-radius:10px;background:#078bd2;color:white;border:0">Guardar dólar</button><p id="manualDollarStatus" role="status"></p></section>
       <div id="view-productos">
 
         <!-- STATS -->
@@ -820,7 +820,10 @@ const BASE_PRODUCTS = {};
 //  REFRESH
 // ═══════════════════════════════════════════════════════════════
 
+async function loadManualDollar(){try{const rows=await supabaseRequest('GET','catalog_settings?id=eq.1&select=dollar_rate');document.getElementById('manualDollar').value=rows[0].dollar_rate;}catch(e){document.getElementById('manualDollarStatus').textContent='No se pudo cargar el dólar';}}
+async function saveManualDollar(){const rate=Number(document.getElementById('manualDollar').value),status=document.getElementById('manualDollarStatus');if(!Number.isFinite(rate)||rate<=0||rate>=1000000){status.textContent='Ingresá un valor válido';return;}try{const rows=await supabaseRequest('PATCH','catalog_settings?id=eq.1',{dollar_rate:rate},{prefer:'return=representation'});if(!rows?.length)throw Error('Sin permiso de actualización');status.textContent='Dólar guardado correctamente';}catch(e){status.textContent='Error: '+e.message;}}
 async function refreshAll(){
+  await loadManualDollar();
   setSyncStatus('syncing','Sincronizando...');
   try{
     let rows=[],offset=0,chunk=[];
