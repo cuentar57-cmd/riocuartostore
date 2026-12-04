@@ -2781,7 +2781,8 @@ nav .nav-right .nav-category:hover,nav .nav-right .nav-category:focus-visible{bo
 @media(prefers-reduced-motion:reduce){nav .nav-right .nav-category{animation:none!important;box-shadow:0 0 5px #26b8ef44}}
 </style><style>.rc-wa-icon{width:16px!important;height:16px!important;fill:currentColor!important;stroke:none!important;display:inline-block!important;flex:0 0 16px!important}.reference-button-secondary .rc-wa-icon{color:#128c49!important}</style><style>.rc-dollar-status{display:inline-block;margin-top:9px;padding:6px 12px;border:1px solid #9edaf1;border-radius:999px;color:#0875a6;background:#eaf8ff;font-size:.82rem;font-weight:800;line-height:1.4}</style><style>
 .rc-promo{display:flex!important;flex-wrap:wrap;align-items:center;gap:5px!important;font-size:12px!important;line-height:1.4;color:#64748b}
-.rc-promo-badge{display:inline-block;background:linear-gradient(110deg,#078bd2,#32c5ed,#078bd2);background-size:200% 100%;color:white;border-radius:7px;padding:3px 7px;font-weight:900;animation:rcPromoShine 3s linear infinite}
+.rc-card-promo{position:absolute;top:9px;right:9px;z-index:5;background:#dc2626;color:#fff;border-radius:999px;padding:5px 9px;font-size:11px;font-weight:900;line-height:1.2;pointer-events:none;box-shadow:0 2px 8px #0002}.rc-card-promo[hidden]{display:none!important}
+.rc-promo-badge{display:inline-block;background:linear-gradient(110deg,#b91c1c,#ef4444,#b91c1c);background-size:200% 100%;color:white;border-radius:7px;padding:3px 7px;font-weight:900;animation:rcPromoShine 3s linear infinite}
 .rc-promo-saving{color:#16834c;background:#e6f7ed;border-radius:7px;padding:2px 5px;font-weight:800}
 @keyframes rcPromoShine{to{background-position:200% 0}}
 @media(prefers-reduced-motion:reduce){.rc-promo-badge{animation:none}}
@@ -3362,6 +3363,10 @@ function renderCatalogVariantControls(card,group,selected){
   }
 }
 
+function hasCatalogPromo(product){
+  const old=Number(product?.specs?.__promo_previous_usd),now=Number(product?.usd);
+  return now>0&&old>now;
+}
 function renderPromo(target,product,anchor){
   if(!target||!anchor)return;
   let el=target.querySelector('.rc-promo');
@@ -3369,7 +3374,7 @@ function renderPromo(target,product,anchor){
   if(!(now>0&&old>now)){el?.remove();return;}
   if(!el){el=document.createElement('div');el.className='rc-promo';anchor.before(el);}
   el.replaceChildren();
-  const badge=document.createElement('span');badge.className='rc-promo-badge';badge.textContent='⚡ PROMO';
+  const badge=document.createElement('span');badge.className='rc-promo-badge';badge.textContent='🔥 PROMO';
   const previous=document.createElement('s');previous.textContent='USD '+old.toLocaleString('es-AR');
   const saving=document.createElement('span');saving.className='rc-promo-saving';saving.textContent='Ahorrás USD '+(old-now).toLocaleString('es-AR');
   el.append(badge,previous,saving);
@@ -3385,6 +3390,12 @@ function selectCatalogVariant(card,group,variant,showSelected=false){
   card._selectedVariantId=variant.id;
 
   const wrap=card.querySelector('.prod-photo-wrap');
+  card.dataset.promo=hasCatalogPromo(variant)?'1':'0';
+  if(wrap){
+    let tag=wrap.querySelector('.rc-card-promo');
+    if(!tag){tag=document.createElement('span');tag.className='rc-card-promo';tag.textContent='🔥 PROMO';wrap.appendChild(tag);}
+    tag.hidden=!hasCatalogPromo(variant);
+  }
   if(showSelected&&wrap?.querySelectorAll('.variant-photo-item').length>1)wrap.classList.add('has-variant-gallery');
   const photo=card.querySelector('.prod-photo');
   const fallback=card.querySelector('.prod-photo-fallback');
@@ -3535,7 +3546,7 @@ function renderCustomCards(){
 
   const groups=[...grouped.values()].sort((a,b)=>compareCatalogModels(a.modelName,b.modelName)||a.sortOrder-b.sortOrder);
   groups.forEach((group,index)=>{
-    group.variants.sort((a,b)=>(Number(a.sortOrder)||0)-(Number(b.sortOrder)||0));
+    group.variants.sort((a,b)=>Number(hasCatalogPromo(b))-Number(hasCatalogPromo(a))||(Number(a.sortOrder)||0)-(Number(b.sortOrder)||0));
     customProductGroups[group.id]=group;
     group.variants.forEach(variant=>{products[variant.id]=variant;});
 
@@ -4218,7 +4229,7 @@ function sortCatalogGrid(gridId,mode){
   cards.sort((a,b)=>{
     if(mode==='price-low')return Number(a.dataset.price)-Number(b.dataset.price);
     if(mode==='price-high')return Number(b.dataset.price)-Number(a.dataset.price);
-    return compareCatalogModels(a.dataset.modelName,b.dataset.modelName)||Number(a.dataset.order)-Number(b.dataset.order);
+    return Number(b.dataset.promo==='1')-Number(a.dataset.promo==='1')||compareCatalogModels(a.dataset.modelName,b.dataset.modelName)||Number(a.dataset.order)-Number(b.dataset.order);
   });
   cards.forEach(card=>grid.appendChild(card));
 }
