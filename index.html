@@ -2787,7 +2787,88 @@ nav .nav-right .nav-category:hover,nav .nav-right .nav-category:focus-visible{bo
 .rc-promo-saving{color:#16834c;background:#e6f7ed;border-radius:7px;padding:2px 5px;font-weight:800}
 @keyframes rcPromoShine{to{background-position:200% 0}}
 @media(prefers-reduced-motion:reduce){.rc-promo-badge{animation:none}}
-</style></head>
+</style><style id="rc-navidad-nav">
+/* ══ NAVIDAD · VERSIÓN SUAVE (borrar este bloque para quitarla) ══ */
+nav{overflow:visible!important}
+/* Franja bastón de caramelo abajo de la barra */
+nav::before{
+  content:"";position:absolute;left:0;right:0;bottom:0;height:4px;pointer-events:none;
+  background:repeating-linear-gradient(-45deg,#fff 0 9px,#d4172f 9px 18px);
+}
+/* Luces titilando colgadas */
+nav::after{
+  content:"";position:absolute;left:0;right:0;top:100%;height:20px;pointer-events:none;z-index:2;
+  background:
+    radial-gradient(circle at 12px 11px,#ff4a4a 5px,transparent 6px),
+    radial-gradient(circle at 42px 11px,#ffd54a 5px,transparent 6px),
+    radial-gradient(circle at 72px 11px,#3ddc84 5px,transparent 6px),
+    radial-gradient(circle at 102px 11px,#4aa8ff 5px,transparent 6px),
+    linear-gradient(#3a3a3a,#3a3a3a);
+  background-size:120px 20px,120px 20px,120px 20px,120px 20px,100% 2px;
+  background-repeat:repeat-x,repeat-x,repeat-x,repeat-x,no-repeat;
+  animation:rc-xmas-lights 1.5s ease-in-out infinite alternate;
+}
+@keyframes rc-xmas-lights{
+  from{filter:brightness(.8) drop-shadow(0 0 1px rgba(255,255,255,.8))}
+  to{filter:brightness(1.3) drop-shadow(0 0 4px rgba(255,255,255,.9))}
+}
+
+/* Inicio */
+nav .nav-home{border-color:#e9a3ac!important;background:#fff6f7!important;color:#b3112a!important}
+nav .nav-home:hover{background:#ffe8eb!important}
+nav .nav-home span::before{content:"🎄 "}
+
+/* Accesorios / Clientes / Ubicación: hover rojo */
+nav ul a:hover{color:#c4122b!important}
+nav ul a:after{background:linear-gradient(90deg,#c4122b,#1f8a4c)!important}
+
+/* Sellados (rojo) y Seminuevos (verde) */
+nav .nav-right .nav-category-sealed{
+  border:1px solid #e07a88!important;background:#fff6f7!important;color:#b3112a!important;
+  animation:rc-xmas-glow-r 2.8s ease-in-out infinite!important;
+}
+nav .nav-right .nav-category-used{
+  border:1px solid #6cc28e!important;background:#f3fbf6!important;color:#1b7a43!important;
+  animation:rc-xmas-glow-g 2.8s ease-in-out 1.4s infinite!important;
+}
+nav .nav-right .nav-category-sealed::before{content:"🎁 "}
+nav .nav-right .nav-category-used::before{content:"⭐ "}
+nav .nav-right .nav-category-sealed:hover,
+nav .nav-right .nav-category-sealed:focus-visible{
+  background:#ffe8eb!important;color:#9a0d23!important;border-color:#c4122b!important;
+  box-shadow:0 0 0 3px #c4122b22,0 0 12px #c4122b44!important;
+}
+nav .nav-right .nav-category-used:hover,
+nav .nav-right .nav-category-used:focus-visible{
+  background:#e3f6ea!important;color:#14663a!important;border-color:#1f8a4c!important;
+  box-shadow:0 0 0 3px #1f8a4c22,0 0 12px #1f8a4c44!important;
+}
+nav .nav-right .nav-category-sealed.is-active{
+  background:linear-gradient(100deg,#c4122b,#e23a4e)!important;color:#fff!important;border-color:transparent!important;
+}
+nav .nav-right .nav-category-used.is-active{
+  background:linear-gradient(100deg,#1f8a4c,#35b36b)!important;color:#fff!important;border-color:transparent!important;
+}
+@keyframes rc-xmas-glow-r{
+  0%,100%{box-shadow:0 0 0 0 #c4122b00,0 0 4px #c4122b1a}
+  50%{box-shadow:0 0 0 3px #c4122b22,0 0 11px #c4122b44}
+}
+@keyframes rc-xmas-glow-g{
+  0%,100%{box-shadow:0 0 0 0 #1f8a4c00,0 0 4px #1f8a4c1a}
+  50%{box-shadow:0 0 0 3px #1f8a4c22,0 0 11px #1f8a4c44}
+}
+
+/* En pantallas chicas: sin emojis para que no se amontone */
+@media(max-width:520px){
+  nav .nav-home span::before,
+  nav .nav-right .nav-category::before{content:none!important}
+  nav::after{height:16px;background-size:100px 16px,100px 16px,100px 16px,100px 16px,100% 2px}
+}
+@media(prefers-reduced-motion:reduce){
+  nav::after,nav .nav-right .nav-category{animation:none!important}
+}
+</style>
+</head>
 <body class="loading">
 
 <div id="loaderScreen" role="status" aria-live="polite">
