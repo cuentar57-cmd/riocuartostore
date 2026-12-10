@@ -745,7 +745,9 @@ function renderDrivePhotos(){
 function populateDriveModels(){
   const picker=document.getElementById('f-model-picker');
   const prev=picker.value,entered=document.getElementById('f-name').value.trim();
-  const models=[...new Set([...drivePhotos.map(p=>p.model),...Object.values(customProducts).map(p=>p.name)])]
+  const requiredModel='iPhone 16 Pro';
+  const catalogModels=[...drivePhotos.map(p=>p.model),...Object.values(customProducts).map(p=>p.name)];
+  const models=[...new Set([requiredModel,...catalogModels.filter(model=>modelKey(model)!==modelKey(requiredModel))])]
    .filter(Boolean).sort((a,b)=>a.localeCompare(b,'es',{numeric:true}));
   picker.replaceChildren(new Option('Elegí un modelo',''));
   for(const model of models)picker.add(new Option(model,model));
