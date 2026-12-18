@@ -325,6 +325,7 @@ body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(-
 @media(max-width:560px){.drive-images{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.drive-image{min-height:135px;padding:6px 4px}.drive-image img{height:100px;padding:5px}.pc-icon{width:48px;height:48px;flex-basis:48px}}
 
 </style>
+<link rel="stylesheet" href="club-push.css?v=20261218-1">
 </head>
 <body>
 
@@ -365,6 +366,9 @@ body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(-
         <button class="tb-btn tb-blue" onclick="openModal()">
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
           <span>Nuevo producto</span>
+        </button>
+        <button class="tb-btn tb-blue" type="button" id="cpaOpen" title="Centro de notificaciones" aria-label="Centro de notificaciones">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><span>Notificaciones</span>
         </button>
         <button class="tb-btn tb-red" onclick="doLogout()"><span>Salir</span></button>
       </div>
@@ -1240,5 +1244,24 @@ document.addEventListener('keydown', e=>{ if(e.key==='Escape') closeModal(); });
 document.getElementById('pwInput')?.addEventListener('keydown',e=>{if(e.key==='Enter')doLogin()});
 document.getElementById('adminEmail')?.addEventListener('keydown',e=>{if(e.key==='Enter')doLogin()});
 </script>
+<dialog id="clubPushAdmin" aria-labelledby="cpaHeading">
+  <div class="cpa-inner">
+    <div class="cpa-head"><div><h2 id="cpaHeading">Centro de notificaciones</h2><p>iPhone Club · Envíos a dispositivos suscritos</p></div><button type="button" id="cpaClose" aria-label="Cerrar notificaciones">Cerrar</button></div>
+    <div class="cpa-stat"><small>Dispositivos registrados</small><strong id="cpaCount">—</strong><small>El número puede incluir suscripciones vencidas hasta el próximo envío.</small></div>
+    <p class="cpa-status" id="cpaStatus" role="status">Consultando servicio…</p>
+    <div class="cpa-actions"><button type="button" id="cpaInit" class="cpa-primary" hidden>Activar servicio</button><button type="button" id="cpaRefresh">Actualizar</button><a href="/" target="_blank" rel="noopener" style="color:#b5d2ff;align-self:center;font-size:.82rem">Abrir tienda para activar avisos ↗</a></div>
+    <form id="cpaForm" hidden style="display:grid;gap:13px">
+      <div><label class="cpa-label" for="cpaTitle">Título</label><input id="cpaTitle" maxlength="70" required placeholder="¡Nuevos iPhone disponibles!"></div>
+      <div><label class="cpa-label" for="cpaBody">Mensaje</label><textarea id="cpaBody" maxlength="240" required placeholder="Entrá a la tienda y descubrí los nuevos ingresos."></textarea></div>
+      <div><label class="cpa-label" for="cpaDestination">Al tocar el aviso, abrir</label><select id="cpaDestination"><option value="/">Inicio de la tienda</option><option value="/#sellados">iPhone sellados</option><option value="/#seminuevos">iPhone seminuevos</option><option value="/#accesorios">Accesorios</option></select></div>
+      <div class="cpa-preview" aria-label="Vista previa del aviso"><div class="cpa-app"><img src="/club-icon-192.png" alt="">IPHONE CLUB · Ahora</div><b id="cpaPreviewTitle"></b><span id="cpaPreviewBody"></span></div>
+      <small>La vista previa es ilustrativa. El sistema muestra cuántos avisos acepta cada servicio push, no cuántos clientes los leyeron.</small>
+      <div class="cpa-actions"><button type="button" id="cpaTest">Enviar prueba a este dispositivo</button><button type="submit" id="cpaSend" class="cpa-primary">Enviar a todos</button></div>
+    </form>
+    <div><h3 style="font-size:1rem;margin:0 0 10px">Historial de envíos</h3><ul class="cpa-history" id="cpaHistory"></ul></div>
+  </div>
+</dialog>
+
+<script src="club-push.js?v=20261218-1"></script>
 </body>
 </html>

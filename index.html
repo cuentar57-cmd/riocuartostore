@@ -2886,6 +2886,10 @@ nav .nav-right .nav-category-used.is-active{
   nav::after,nav .nav-right .nav-category{animation:none!important}
 }
 </style>
+<link rel="manifest" href="/club-manifest.webmanifest">
+<link rel="apple-touch-icon" href="/club-icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="stylesheet" href="club-push.css?v=20261218-1">
 </head>
 <body class="loading">
 
@@ -2989,6 +2993,12 @@ nav .nav-right .nav-category-used.is-active{
 </section>
 
 
+
+<section id="clubPushCard" hidden aria-label="Notificaciones de iPhone Club">
+  <div class="cp-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg></div>
+  <div class="cp-copy"><h2>Enterate antes que nadie.</h2><p>Recibí novedades de stock, promociones y beneficios de iPhone Club directamente en tu celular.</p><p id="cpStatus" class="cp-status" role="status"></p></div>
+  <div class="cp-actions"><button id="cpEnable" type="button" disabled>Activar notificaciones</button><button id="cpStop" class="cp-stop" type="button" hidden>Desactivar avisos</button></div>
+</section>
 
 <section id="seminuevos" class="catalog-section catalog-used">
   <div class="catalog-section-heading reveal"><div class="catalog-section-eyebrow">EQUIPOS VERIFICADOS · SEMINUEVOS</div><h2>iPhone <span>Seminuevos.</span></h2><p>Consultá los modelos seminuevos, el estado de la batería y las opciones disponibles.</p></div>
@@ -4555,5 +4565,6 @@ Promise.allSettled([fetchDolar(),loadCatalogFromSupabase()]);
  next();
 })();
 </script>
+<script src="club-push.js?v=20261218-1"></script>
 </body>
 </html>
