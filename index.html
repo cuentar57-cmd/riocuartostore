@@ -2889,13 +2889,13 @@ nav .nav-right .nav-category-used.is-active{
 <link rel="manifest" href="/club-manifest.webmanifest">
 <link rel="apple-touch-icon" href="/club-icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<link rel="stylesheet" href="club-push.css?v=20261218-1">
+<link rel="stylesheet" href="club-push.css?v=20261218-2">
 </head>
 <body class="loading">
 
 <div id="loaderScreen" role="status" aria-live="polite">
   <div class="loader-mark">
-    <img src="https://i.postimg.cc/5y5jXskf/IMG-0126.jpg" alt="iPhone Club Río Cuarto" class="loader-logo">
+    <img src="/club-icon-192.png" alt="iPhone Club Río Cuarto" class="loader-logo">
   </div>
   <div class="loader-brand">iPhone Club <span>RÍO CUARTO</span></div>
   <div class="loader-text">Preparando catálogo</div>
@@ -2908,7 +2908,7 @@ nav .nav-right .nav-category-used.is-active{
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7"/><path d="M5 9v11h14V9"/><path d="M9 20v-7h6v7"/></svg><span>Inicio</span>
     </a>
     <div class="logo-wrap" onclick="showPage('storePage')" aria-label="iPhone Club Río Cuarto">
-      <img class="logo-img" src="https://i.postimg.cc/5y5jXskf/IMG-0126.jpg" alt="Logo iPhone Club">
+      <img class="logo-img" src="/club-icon-192.png" alt="Logo iPhone Club">
       <div class="logo-text-block">
         <span class="logo-name">iPhone Club</span>
         <span class="logo-city">Río Cuarto</span>
@@ -2995,8 +2995,8 @@ nav .nav-right .nav-category-used.is-active{
 
 
 <section id="clubPushCard" hidden aria-label="Notificaciones de iPhone Club">
-  <div class="cp-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg></div>
-  <div class="cp-copy"><h2>Enterate antes que nadie.</h2><p>Recibí novedades de stock, promociones y beneficios de iPhone Club directamente en tu celular.</p><p id="cpStatus" class="cp-status" role="status"></p></div>
+  <div class="cp-icon" aria-hidden="true"><img src="/club-icon-192.png" alt=""></div>
+  <div class="cp-copy"><h2>Enterate antes que nadie.</h2><p>Recibí novedades de stock, promociones y beneficios de iPhone Club directamente en tu celular o computadora.</p><p id="cpStatus" class="cp-status" role="status"></p></div>
   <div class="cp-actions"><button id="cpEnable" type="button" disabled>Activar notificaciones</button><button id="cpStop" class="cp-stop" type="button" hidden>Desactivar avisos</button></div>
 </section>
 
@@ -4565,6 +4565,19 @@ Promise.allSettled([fetchDolar(),loadCatalogFromSupabase()]);
  next();
 })();
 </script>
-<script src="club-push.js?v=20261218-1"></script>
+<dialog id="clubPushOffer" aria-labelledby="cpOfferTitle" aria-describedby="cpOfferText">
+  <div class="cpo-inner">
+    <button type="button" id="cpOfferClose" class="cpo-close" aria-label="Cerrar">×</button>
+    <div class="cpo-brand"><img src="/club-logo.png" alt="iPhone Club Río Cuarto"></div>
+    <h2 id="cpOfferTitle">¡Enterate antes que nadie!</h2>
+    <p id="cpOfferText">Recibí avisos de promociones, nuevos ingresos y beneficios de iPhone Club.</p>
+    <ol id="cpOfferSteps" hidden><li>En Safari, tocá <strong>Compartir</strong> (el cuadrado con la flecha hacia arriba).</li><li>Elegí <strong>Agregar a pantalla de inicio</strong> y tocá Agregar.</li><li>Abrí iPhone Club desde el nuevo icono y activá las notificaciones.</li></ol>
+    <p id="cpOfferStatus" class="cpo-status" role="status" hidden></p>
+    <button type="button" id="cpOfferEnable" class="cpo-primary">Activar notificaciones</button>
+    <button type="button" id="cpOfferLater" class="cpo-later">Ahora no</button>
+  </div>
+</dialog>
+
+<script src="club-push.js?v=20261218-2"></script>
 </body>
 </html>

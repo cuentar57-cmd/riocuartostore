@@ -35,6 +35,65 @@
     if(!registration || !registration.active?.scriptURL.endsWith('/club-push-sw.js')) return null;
     return registration.pushManager.getSubscription();
   }
+  // Request notification permission only from an actual button tap.
+  // Give the visitor a week before showing a dismissed offer again; the permanent card remains.
+  function setupOffer({ios=false,enable=null,status=null}={}){
+    const offer=document.getElementById('clubPushOffer');
+    if(!offer||typeof offer.showModal!=='function')return;
+    const el=id=>document.getElementById(id);
+    const snoozeKey='iphoneclub_push_offer_until_v2';
+    try{if(Number(localStorage.getItem(snoozeKey)||0)>Date.now())return;}catch{}
+    const primary=el('cpOfferEnable'),feedback=el('cpOfferStatus');
+    let clicked=false,observer=null;
+    function remember(){try{localStorage.setItem(snoozeKey,String(Date.now()+7*86400000));}catch{}}
+    function close(){remember();if(offer.open)offer.close();}
+    el('cpOfferClose').addEventListener('click',close);
+    el('cpOfferLater').addEventListener('click',close);
+    offer.addEventListener('cancel',e=>{e.preventDefault();close();});
+    offer.addEventListener('close',()=>observer?.disconnect());
+    if(ios){
+      el('cpOfferTitle').textContent='Recibí avisos en tu iPhone';
+      el('cpOfferText').textContent='Para recibir notificaciones en iPhone o iPad (iOS 16.4 o superior), agregá la web a inicio. No necesitás App Store.';
+      el('cpOfferSteps').hidden=false;
+      primary.textContent='Entendido';
+      primary.addEventListener('click',close);
+    }else{
+      primary.addEventListener('click',()=>{
+        if(enable.disabled||enable.hidden)return;
+        clicked=true;feedback.hidden=false;
+        feedback.textContent='Preparando la autorización…';
+        enable.click();
+      });
+      observer=new MutationObserver(()=>{
+        if(!clicked)return;
+        primary.disabled=enable.disabled;
+        primary.hidden=enable.hidden;
+        feedback.textContent=status.textContent;
+        if(status.textContent.startsWith('¡Listo!')){
+          primary.hidden=true;
+          el('cpOfferTitle').textContent='¡Notificaciones activadas!';
+          el('cpOfferLater').textContent='Listo';
+        }else if(enable.hidden){
+          el('cpOfferLater').textContent='Cerrar';
+        }else if(!enable.disabled){
+          primary.textContent=enable.textContent;
+        }
+      });
+      observer.observe(status,{childList:true,characterData:true,subtree:true});
+      observer.observe(enable,{attributes:true,childList:true,subtree:true});
+    }
+    let attempts=0;
+    function present(){
+      if(!ios&&(enable.hidden||Notification.permission==='denied')){observer?.disconnect();return;}
+      if(document.body.classList.contains('loading')||!document.getElementById('storePage')?.classList.contains('active')||document.querySelector('dialog[open],#filterSheetOverlay.open,.modal-overlay.open')){
+        if(++attempts<15)setTimeout(present,1000);
+        else observer?.disconnect();
+        return;
+      }
+      try{offer.showModal();}catch{observer?.disconnect();}
+    }
+    setTimeout(present,2200);
+  }
   async function setupStore() {
     const card=document.getElementById('clubPushCard');
     if(!card) return;
@@ -49,7 +108,8 @@
     card.hidden=false;
     if(appleMobile && !standalone()){
       enable.hidden=true;stop.hidden=true;
-      message('En iPhone: abrí esta página en Safari, tocá Compartir → Agregar a pantalla de inicio. Después abrí el icono de iPhone Club y activá los avisos.');
+      message('En iPhone o iPad (iOS 16.4+): abrí la página en Safari, tocá Compartir → Agregar a pantalla de inicio. Después abrí el icono de iPhone Club y activá los avisos.');
+      if(server?.ready)setupOffer({ios:true});
       return;
     }
     if(!browserReady()){
@@ -75,6 +135,7 @@
       setBusy(false);
     }
     render();
+    if(server?.ready&&!current&&Notification.permission!=='denied')setupOffer({enable,status});
     enable.addEventListener('click',async()=>{
       if(busy||!server?.ready||!reg)return;
       setBusy(true);

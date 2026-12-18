@@ -9,7 +9,7 @@ self.addEventListener('push', event => {
   event.waitUntil(self.registration.showNotification(
     typeof payload.title === 'string' ? payload.title.slice(0,70) : 'iPhone Club',
     {body:typeof payload.body === 'string' ? payload.body.slice(0,240) : 'Tenemos novedades para vos.',
-     icon:'/club-icon-192.png',badge:'/club-badge-96.png',data:{url}}
+     icon:'/club-icon-192.png?v=2',badge:'/club-badge-96.png?v=2',data:{url}}
   ));
 });
 self.addEventListener('notificationclick', event => {
