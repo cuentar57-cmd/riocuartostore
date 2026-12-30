@@ -746,7 +746,10 @@ function renderDrivePhotos(){
   const exact=drivePhotos.filter(row=>modelKey(row.model)===key);
   const shared=/pro(?:\s*max)?$/.test(key)?drivePhotos.filter(row=>family(modelKey(row.model))===family(key)&&modelKey(row.model)!==key):[];
   const colors=new Set(exact.map(row=>modelKey(row.color)));
-  const photos=[...exact,...shared.filter(row=>!colors.has(modelKey(row.color)))];
+  const is14Pro=/^(?:iphone\s*)?14\s*pro$/.test(key);
+  const photos=is14Pro
+    ? [...exact,...drivePhotos.filter(row=>/^(?:iphone\s*)?14\s*pro\s*max$/.test(modelKey(row.model)))]
+    : [...exact,...shared.filter(row=>!colors.has(modelKey(row.color)))];
   if(!model){status.textContent='Seleccioná un modelo para ver sus fotografías.';return;}
   status.textContent=photos.length
    ? photos.length+' fotos disponibles. Seleccioná el color que corresponde al equipo.'
@@ -765,6 +768,7 @@ function renderDrivePhotos(){
     image.onerror=()=>{image.onerror=null;image.src='https://lh3.googleusercontent.com/d/'+photo.drive_file_id+'=w600';};
     const label=document.createElement('span');
     label.textContent=photo.color||'Color no identificado';
+    if(is14Pro && modelKey(photo.model)!==key)label.textContent+=' · 14 Pro Max';
     button.append(image,label);
     button.addEventListener('click',()=>selectDrivePhoto(photo));
     grid.appendChild(button);
